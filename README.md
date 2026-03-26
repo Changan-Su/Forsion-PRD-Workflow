@@ -18,8 +18,16 @@ AI 辅助的结构化产品需求产出工作流，适用于产品经理快速�
 
 ## 仓库目录结构
 
-- `pm_workflow_template/`：工作流核心指令定义（`pm_workflow_definition.md`）、标准 PRD 模板（`prd_template.md`）及使用指南。
-- `forsion-prd_skill/`：已封装的 Trae/Cursor 专属 AI Skill，支持一键安装调用。
+- `forsion-prd_skill/`：**权威定义（Single Source of Truth）**。已封装的 AI Skill，包含完整工作流定义、模板文件、参考规范和示例。
+  - `SKILL.md`：主工作流定义
+  - `docs_hub_template.html`：文档库索引页模板
+  - `prd_template.md`：PRD 结构模板
+  - `reference/`：详细规范（iframe 沙盒、Mermaid 语法、PRD HTML 排版、Document/ 文档记录）
+  - `examples/`：PRD 详细方案模块示例
+- `build/`：**各版本发布产物**。每个版本的 zip 打包文件，可直接下载安装。
+- `pm_workflow_template/`：精简版工作流定义（供无 Skill 系统的 AI 助手使用）、使用指南。
+- `.cursor/rules/`：项目级 Cursor 规则，编辑特定文件时自动注入上下文规范。
+- `Document/`：项目开发知识库（Log / Bugs / Function）。
 
 ---
 
@@ -39,17 +47,25 @@ AI 辅助的结构化产品需求产出工作流，适用于产品经理快速�
 
 适用于支持 Skill 扩展的 IDE（Trae、Cursor、Claude Code、Codex CLI 等），安装后输入 `/forsion-prd` 触发工作流。
 
-### 安装步骤
+### 快速安装（推荐）
 
-1. 下载或 `git clone` 本仓库到本地。
-2. 找到 `forsion-prd_skill` 文件夹。
-3. 将该文件夹复制到对应 AI IDE 的全局技能目录：
-   - Trae / Cursor：
-     - Windows: `C:\Users\<用户名>\.trae\skills\forsion-prd` 或 `.cursor\skills\forsion-prd`
-     - Mac/Linux: `~/.trae/skills/forsion-prd` 或 `~/.cursor/skills/forsion-prd`
-   - Claude Code: `~/.claude/skills/forsion-prd`
-   - Gemini CLI: `~/.gemini/skills/forsion-prd`
-4. 重启 AI IDE。
+1. 在 `build/` 目录下载最新版 zip（当前：`forsion-prd-skill-v1.1.zip`）。
+2. 解压，将 `forsion-prd_skill` 文件夹复制到对应 AI IDE 的全局技能目录：
+
+| IDE | 安装路径 |
+|-----|---------|
+| Cursor | `~/.cursor/skills/forsion-prd/` |
+| Trae | `~/.trae/skills/forsion-prd/` |
+| Claude Code | `~/.claude/skills/forsion-prd/` |
+| Gemini CLI | `~/.gemini/skills/forsion-prd/` |
+
+3. 重启 AI IDE。
+
+### 从源码安装
+
+1. `git clone` 本仓库到本地。
+2. 将 `forsion-prd_skill/` 文件夹直接复制到上表对应路径，重命名为 `forsion-prd`。
+3. 重启 AI IDE。
 
 ### 触发方式
 
