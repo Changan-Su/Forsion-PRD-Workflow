@@ -49,7 +49,7 @@ AI 辅助的结构化产品需求产出工作流，适用于产品经理快速�
 
 ### 快速安装（推荐）
 
-1. 在 `build/` 目录下载最新版 zip（当前：`forsion-prd-skill-v1.1.zip`）。
+1. 在 `build/` 目录下载最新版 zip（当前：`forsion-prd-skill-v1.2.zip`）。
 2. 解压，将 `forsion-prd_skill` 文件夹复制到对应 AI IDE 的全局技能目录：
 
 | IDE | 安装路径 |

@@ -30,25 +30,27 @@ description: "Forsion-PRD structured product requirement workflow. Guides PMs th
 
 此规则贯穿所有步骤，优先级高于其他所有指令。
 
-每当执行以下任意操作时，必须在同一轮响应中同步更新 PRD、文档库索引和开发日志，不得拖延：
+每当执行以下任意操作时，必须在同一轮响应中完成所有关联文档更新，不得拖延：
 
 | 触发操作 | 必须更新的位置 |
 |---|---|
 | 新增或修改任何功能实现 | PRD §四 + §五 |
-| 修复影响用户行为的 bug | PRD §七 或 §五 对应规则描述 |
+| 修复影响用户行为的 bug | PRD §七 或 §五 + **Bug Review** + Bug Index |
 | 修改数据结构 / 接口字段 | PRD §十 或 §五 数据流描述 |
-| 发现遗漏的边界或异常情况 | PRD §七 新增条目 |
-| 完成任何功能点或里程碑 | PRD 版本记录表 + `docs/index.html` 变更日志 + `Document/Log/` 增量更新 |
+| 发现遗漏的边界或异常情况 | PRD §七 新增条目 + **Bug Review**（若有解决方案） |
+| 完成某个功能模块（用户满意） | PRD 版本记录表 + `docs/index.html` + Log 增量更新 + **Function Review** + Function Index |
+| 版本交付（步骤六/七完成） | 以上所有 + **版本汇总文档**（`Document/vX.X.md`） |
 
-### 文档记录联动（Document/）
+### 文档记录联动（Document/）—— 全部自动，无需提醒
 
-`Document/` 是项目的开发知识库，与 PRD 工作流深度绑定：
+`Document/` 是项目的开发知识库，**Log、Bug Reviews、Function Reviews 均由 AI 自动写入**：
 
-- **Log**（自动更新）：每完成一个阶段性开发（步骤三/四/六/七），自动在 `Document/Log/` 中增量更新当前版本日志，记录做了什么、怎么实现的、是否否定了前期方案。
-- **Bug Reviews**（用户提醒时创建）：遇到问题时，在 `Document/Bugs/` 中写 Bug Review 报告，更新 `Bug Index.md` 索引。
-- **Function Reviews**（用户提醒时创建）：完成某项功能后，在 `Document/Function/` 中写 Function Review 方案，更新 `Function Index.md` 索引。
+- **Log**：每完成一个阶段性开发（步骤三/四/六/七），在 `Document/Log/` 中增量追加当前版本日志，记录做了什么、实现方式、是否否定了前期方案。
+- **Bug Reviews**：发现并修复了交互问题、或 PRD §七 新增异常条目时，自动在 `Document/Bugs/` 中写 Bug Review，更新 `Bug Index.md`。
+- **Function Reviews**：某功能模块达到用户满意、或步骤六 §五 完成某详细方案模块时，自动在 `Document/Function/` 中写 Function Review，更新 `Function Index.md`。
+- **版本汇总文档**：每个版本交付时（步骤六/七），在 `Document/` 根目录创建 `vX.X.md`，关联该版本所有 Log、Bug Reviews、Function Reviews，列出交付物清单和遗留问题。
 
-命名格式、模板和索引维护规范详见 [document-conventions.md](reference/document-conventions.md)。
+命名格式、触发细则和所有模板详见 [document-conventions.md](reference/document-conventions.md)。
 版本记录与文档库索引的更新格式详见 [prd-html-conventions.md](reference/prd-html-conventions.md)。
 
 ---
@@ -106,7 +108,9 @@ description: "Forsion-PRD structured product requirement workflow. Guides PMs th
 
 ### 2.2 初始化 Document/ 索引
 
-在 `Document/Bugs/` 下创建 `Bug Index.md`（初始为空表格），在 `Document/Function/` 下创建 `Function Index.md`（初始为空表格）。索引模板见 [document-conventions.md](reference/document-conventions.md)。
+在 `Document/Bugs/` 下创建 `Bug Index.md`（含表头的空表格），在 `Document/Function/` 下创建 `Function Index.md`（含表头的空表格）。索引模板见 [document-conventions.md](reference/document-conventions.md)。
+
+同时在 `Document/` 根目录创建本版本的汇总文档 `v1.0.md`，状态标记为「进行中」，交付物清单、Log/Bug/Function 关联区留空待后续自动填入。
 
 ### 2.3 初始化文档库
 
@@ -138,9 +142,10 @@ description: "Forsion-PRD structured product requirement workflow. Guides PMs th
 
 后续章节（详细方案、流程图）注明"待原型确认后补充"。
 
-### 3.2 更新开发日志
+### 3.2 更新开发日志 & 版本汇总
 
-在 `Document/Log/` 中创建当前版本的 Log 文件（如 `v1.0-初版PRD.md`），记录需求采集结论和 PRD 骨架结构。
+1. 在 `Document/Log/` 中创建当前版本的 Log 文件（如 `v1.0-初版PRD.md`），记录需求采集结论和 PRD 骨架结构。
+2. 在 `Document/v1.0.md` 的「关联开发日志」中添加该 Log 文件的链接。
 
 ### 3.3 用户确认 【等待用户确认】
 
@@ -166,8 +171,9 @@ description: "Forsion-PRD structured product requirement workflow. Guides PMs th
 - 呈现 HTML 原型，引导用户思考交互边界。
 - **强制暂停：等待用户反馈修改意见。**
 - 每次修改原型后，按「持久规则」同步更新 PRD、文档库索引和 `Document/Log/`。
-- 如果在审查中发现需记录的问题（用户提醒时），按 [document-conventions.md](reference/document-conventions.md) 创建 Bug Review 并更新 Bug Index。
-- 用户对原型满意后，进入步骤五。
+- **自动触发 Bug Review**：审查中修复了交互问题 → 在 `Document/Bugs/` 写 Bug Review，更新 Bug Index，在版本汇总文档「关联 Bug Reviews」中添加链接。
+- **自动触发 Function Review**：某功能模块用户表示满意 → 在 `Document/Function/` 写 Function Review，更新 Function Index，在版本汇总文档「关联 Function Reviews」中添加链接。
+- 用户对原型完全满意后，进入步骤五。
 
 ---
 
@@ -193,15 +199,24 @@ HTML 格式，Tailwind CSS，独立可运行。完整的排版规范和 10 章�
 
 PRD §五 必须采用模块化分块布局（流程图 + 规则 + 沙盒原型），具体规范和 HTML 模板见 [iframe-sandbox-spec.md](reference/iframe-sandbox-spec.md)，完整示例见 [feature-module-example.html](examples/feature-module-example.html)。
 
-### 6.3 交付检查
+### 6.3 版本交付：完结 Document/ 记录
 
-- [ ] 包含清晰的用户旅程图（User Journey Map）
-- [ ] 每个功能点都有对应的 Mermaid 流程图
+步骤六完成即版本交付，必须同步完成以下文档收尾：
+
+1. **Log**：在 `Document/Log/` 当前版本 Log 文件末尾追加「最终交付」记录（交付物清单、各模块状态）。
+2. **Function Reviews**：步骤六 §五 中每个完成的详细方案模块，若尚未写 Function Review，此处补齐；更新 Function Index。
+3. **版本汇总文档**：将 `Document/vX.X.md` 状态改为「已交付」，填入完整的交付物清单，补全所有 Log/Bug/Function 关联链接，填写遗留问题。
+
+**交付检查清单：**
+
+- [ ] 用户旅程图完整
+- [ ] 每个功能点有 Mermaid 流程图
 - [ ] 异常情况（断网、空数据、权限不足）已补充
-- [ ] `docs/index.html` 已更新（文件条目、统计数字、变更日志）
-- [ ] `Document/Log/` 已增量更新：记录最终 PRD 交付内容、各模块完成状态
-- [ ] 如有用户提出的 Bug 记录需求：`Document/Bugs/` 中 Bug Review 已写、Bug Index 已更新
-- [ ] 如有用户提出的功能记录需求：`Document/Function/` 中 Function Review 已写、Function Index 已更新
+- [ ] `docs/index.html` 已更新（文件条目、统计、变更日志）
+- [ ] `Document/Log/` 最终交付记录已追加
+- [ ] `Document/Function/` 中所有功能模块的 Function Review 已完成，Function Index 已更新
+- [ ] `Document/Bugs/` 中所有发现的 Bug Review 已完成，Bug Index 已更新
+- [ ] `Document/vX.X.md` 版本汇总文档已完成，状态改为「已交付」
 
 ---
 
@@ -219,7 +234,8 @@ PRD HTML 右上角必须有版本切换下拉菜单。历史版本页面顶部�
 
 - 在新版 PRD 的版本记录表中详细记录变更。
 - 所有 iframe 嵌入路径必须统一指向对应版本的原型文件（如 `../prototype/prototype_v1.1.html`）。
-- 在 `Document/Log/` 中新建当前版本的 Log 文件，记录迭代范围、与上一版本差异、是否否定了前期方案。
+- 在 `Document/Log/` 中新建当前版本 Log 文件（如 `v1.1-迭代.md`），记录迭代范围、与上一版本差异、是否否定了前期方案。
+- 在 `Document/` 根目录创建新版本汇总文档（`v1.1.md`），状态为「进行中」，在「版本变更摘要」中引用上一版本汇总文档，迭代过程中持续关联新产生的 Bug/Function Reviews，版本交付时按 6.3 完结。
 
 ---
 
